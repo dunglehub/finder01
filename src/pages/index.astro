@@ -685,7 +685,6 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
       /* phone: stars live at the bottom of the job detail page, not on the list cards */
       .dstars { display: none; }
       @media (max-width: 960px) {
-        .card .stars { display: none !important; }
         .dstars { display: block; flex: 0 0 100%; width: 100%; margin-top: 6px; }
         .dstars .stars { flex-direction: row; justify-content: flex-start; gap: 2px; margin: 0; }
       }
