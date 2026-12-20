@@ -185,6 +185,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         padding: 5px 11px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
       .actions button:hover { border-color: var(--muted); }
       .actions button.on-shortlist { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+      .actions button.on-benny { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
       .actions button.on-applied { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
       .actions button.on-skip { background: var(--grey-soft); border-color: var(--grey); color: var(--grey); }
       .rm { font: inherit; font-size: .8rem; background: none; border: none; color: var(--muted); cursor: pointer; padding: 5px 4px; margin-left: auto; }
@@ -485,7 +486,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
       .actions { gap: 8px; margin-top: 18px; }
       .actions button { border: 0; background: #f4f4f4; color: #393c41; border-radius: 999px; padding: 10px 20px; font-size: .92rem; font-weight: 500; }
       .actions button:hover { background: #e8e8e8; }
-      .actions button.on-shortlist, .actions button.on-applied, .actions button.on-skip { background: #171a20; color: #fff; border: 0; }
+      .actions button.on-shortlist, .actions button.on-benny, .actions button.on-applied, .actions button.on-skip { background: #171a20; color: #fff; border: 0; }
       .rm:hover { color: var(--red); }
       .detail { border: 0; border-radius: 0; background: transparent; top: 96px; }
       .detail .dbody { padding: 4px 0 8px; }
@@ -681,7 +682,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
       @media (min-width:961px){ .card.sel { border-bottom: 1px solid #dedfe2 !important; border-radius: 0 !important; }
         .card:has(+ .card.sel) { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
         .card.sel { background: #e8e9ec !important; }
-        .actions button:not(.on-shortlist):not(.on-applied):not(.on-skip):hover { background: #d2d4d9 !important; } }
+        .actions button:not(.on-shortlist):not(.on-benny):not(.on-applied):not(.on-skip):hover { background: #d2d4d9 !important; } }
       /* phone: stars live at the bottom of the job detail page, not on the list cards */
       .dstars { display: none; }
       @media (max-width: 960px) {
@@ -741,6 +742,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             <div class="pills" id="tabs" role="group" aria-label="Show postings">
               <button type="button" title="Review" aria-label="Review" data-tab="review" aria-pressed="false"><span class="ico" data-i="refresh"></span>Review <span class="n"></span></button>
               <button type="button" title="Shortlist" aria-label="Shortlist" data-tab="shortlist" aria-pressed="true"><span class="ico" data-i="star"></span>Selected <span class="n"></span></button>
+              <button type="button" title="Benny's" aria-label="Benny's" data-tab="benny" aria-pressed="false"><span class="ico" data-i="people"></span>Benny's <span class="n"></span></button>
               <button type="button" title="Applied" aria-label="Applied" data-tab="applied" aria-pressed="false"><span class="ico" data-i="check"></span>Applied <span class="n"></span></button>
               <button type="button" title="Skipped" aria-label="Skipped" data-tab="skip" aria-pressed="false"><span class="ico" data-i="x"></span>Skipped <span class="n"></span></button>
             </div>
@@ -1172,7 +1174,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         var curGroup = 's', fsave = { s: null, o: null };
         function usShown() { return curGroup === 'o' ? $('f10').checked : !!(fsave.o && fsave.o.checks[4]); }
         function syncGroup() {
-          var ng = tab === 'shortlist' ? 's' : 'o';
+          var ng = (tab === 'shortlist' || tab === 'benny') ? 's' : 'o';
           if (ng === curGroup) return;
           fsave[curGroup] = { checks: CRITERIA.map(function (c) { return $(c.id).checked; }), q: $('q').value };
           var st = fsave[ng];
@@ -1182,7 +1184,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         }
         // Jobs that start before May 2027 (e.g. January 2027) are hidden everywhere, unless someone already marked them.
         function earlyHidden(j) { return j.fitsMay === false && !stateOf(j.id); }
-        function usHidden(j) { return earlyHidden(j) || (stateOf(j.id) !== 'shortlist' && !usShown() && flags(j)[4]); }
+        function usHidden(j) { return earlyHidden(j) || (stateOf(j.id) !== 'shortlist' && stateOf(j.id) !== 'benny' && !usShown() && flags(j)[4]); }
         function byPriority(a, b) {
           var fa = flags(a), fb = flags(b), i;
           for (i = 0; i <= 10; i++) if (fa[i] !== fb[i]) return fa[i] ? -1 : 1;
@@ -1435,13 +1437,13 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         function when(ts) {
           try { return new Date(ts).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); } catch (e) { return ''; }
         }
-        var LABEL = { shortlist: 'Shortlisted', applied: 'Applied', skip: 'Skipped' };
+        var LABEL = { shortlist: 'Shortlisted', benny: "Benny's", applied: 'Applied', skip: 'Skipped' };
 
         function actionsRow(id, isEmployer) {
           var row = el('div', 'actions');
           var defs = isEmployer
-            ? [['shortlist', 'Shortlist', 'star'], ['applied', 'Checked', 'check']]
-            : [['shortlist', 'Shortlist', 'star'], ['applied', 'Applied', 'check'], ['skip', 'Skip', 'x']];
+            ? [['shortlist', 'Shortlist', 'star'], ['benny', "Benny's", 'people'], ['applied', 'Checked', 'check']]
+            : [['shortlist', 'Shortlist', 'star'], ['benny', "Benny's", 'people'], ['applied', 'Applied', 'check'], ['skip', 'Skip', 'x']];
           var cur = stateOf(id);
           defs.forEach(function (d) {
             var b = el('button', cur === d[0] ? 'on-' + d[0] : '');
@@ -1744,7 +1746,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         }
 
         function renderTabs() {
-          var counts = { review: 0, shortlist: 0, applied: 0, skip: 0 };
+          var counts = { review: 0, shortlist: 0, benny: 0, applied: 0, skip: 0 };
           var vis = jobs.filter(function (j) { return !usHidden(j); });
           vis.forEach(function (j) { var s = stateOf(j.id); counts[s || 'review']++; });
           var jc = $('jobs-count'); if (jc) jc.textContent = vis.length;
