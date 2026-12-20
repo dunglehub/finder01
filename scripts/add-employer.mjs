@@ -122,7 +122,7 @@ export async function addEmployer({ name, url, region, type, note }, text, fetch
   const list = JSON.parse(text);
   if (list.some((c) => c.name.toLowerCase() === name.toLowerCase())) throw new Error(`"${name}" is already in the watchlist.`);
 
-  const entry = { name, region: region === 'BC' ? 'BC' : 'Elsewhere', type: clean(type) || 'Company', system: guessSystem(url), mode: 'link', url, note };
+  const entry = { name, region: 'BC', type: clean(type) || 'Company', system: guessSystem(url), mode: 'link', url, note };
   let result = 'link-only';
   let why = '';
 
