@@ -184,7 +184,7 @@
   },
   {
     "name": "Tesla",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -193,7 +193,7 @@
   },
   {
     "name": "SpaceX",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -220,7 +220,7 @@
   },
   {
     "name": "AMD",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -229,7 +229,7 @@
   },
   {
     "name": "NVIDIA",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -238,7 +238,7 @@
   },
   {
     "name": "Meta",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -247,7 +247,7 @@
   },
   {
     "name": "Google",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -256,7 +256,7 @@
   },
   {
     "name": "General Motors",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -265,7 +265,7 @@
   },
   {
     "name": "Ford Canada",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -274,7 +274,7 @@
   },
   {
     "name": "Kia Canada",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -283,7 +283,7 @@
   },
   {
     "name": "Toyota (TMMC)",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -292,7 +292,7 @@
   },
   {
     "name": "Honda Canada Manufacturing",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -301,7 +301,7 @@
   },
   {
     "name": "Celestica",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -310,7 +310,7 @@
   },
   {
     "name": "IBM",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -319,7 +319,7 @@
   },
   {
     "name": "Rocket Lab",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -328,7 +328,7 @@
   },
   {
     "name": "Moderna",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -337,7 +337,7 @@
   },
   {
     "name": "General Electric (GE Aerospace, GE Vernova)",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -346,7 +346,7 @@
   },
   {
     "name": "Siemens Canada",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -355,7 +355,7 @@
   },
   {
     "name": "Hitachi Energy / Hitachi Rail",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -364,7 +364,7 @@
   },
   {
     "name": "Bosch Canada",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -373,7 +373,7 @@
   },
   {
     "name": "ExxonMobil",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -382,7 +382,7 @@
   },
   {
     "name": "Chevron",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -391,7 +391,7 @@
   },
   {
     "name": "Shell Canada",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -400,7 +400,7 @@
   },
   {
     "name": "BP Canada",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -409,7 +409,7 @@
   },
   {
     "name": "TotalEnergies",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Big company",
     "system": "Own site",
     "mode": "link",
@@ -454,7 +454,7 @@
   },
   {
     "name": "Oceaneering",
-    "region": "Elsewhere",
+    "region": "BC",
     "type": "Company",
     "system": "Oracle",
     "mode": "auto",
