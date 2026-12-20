@@ -25,7 +25,7 @@
 // Everything needs a valid passcode, including reading. The Worker works out
 // who is calling from the passcode, so nobody can mark or post under another name.
 
-const STATES = ['shortlist', 'applied', 'skip'];
+const STATES = ['shortlist', 'benny', 'applied', 'skip'];
 const LETTER_LIMIT_PER_PERSON = 15; // AI letters per person per day
 const LETTER_LIMIT_TOTAL = 30;      // AI letters for everyone together per day
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
