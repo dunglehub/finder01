@@ -18,9 +18,8 @@ const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-CA', { dateStyle: 'm
 const latestIso = [status.updated, status.polled].filter(Boolean).sort().pop() || '';
 const updatedText = fmt(latestIso);
 
-const bcList = watchlist.filter((c) => c.region === 'BC');
+const bcList = watchlist.filter((c) => c.region !== 'Public');
 const pubList = watchlist.filter((c) => c.region === 'Public');
-const elseList = watchlist.filter((c) => c.region !== 'BC' && c.region !== 'Public');
 
 // Simple coloured letter badge instead of company logos.
 const initial = (name) => (name.match(/[A-Za-z]/) || ['?'])[0].toUpperCase();
@@ -728,7 +727,6 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             <button type="button" title="Found" aria-label="Found" data-view="jobs" aria-pressed="true"><span class="ico" data-i="briefcase"></span>Found <span class="cnt" id="jobs-count">{jobs.length}</span></button>
             <button type="button" title="Gov" aria-label="Gov" data-view="pub" aria-pressed="false"><span class="ico" data-i="briefcase"></span>Gov’nt <span class="cnt" id="cnt-pub">{pubList.length}</span></button>
             <button type="button" title="Employers" aria-label="Employers" data-view="bc" aria-pressed="false"><span class="ico" data-i="people"></span>Hirer <span class="cnt" id="cnt-bc">{bcList.length}</span></button>
-            <button type="button" title="Elsewhere" aria-label="Elsewhere" data-view="else" aria-pressed="false"><span class="ico" data-i="pin"></span>Others <span class="cnt" id="cnt-else">{elseList.length}</span></button>
           </nav>
           <div id="sideemp" hidden>
             <div class="search">
@@ -820,23 +818,6 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           <details class="hid" id="hid-pub" hidden><summary>Hidden (<span class="n">0</span>)</summary><div class="hidlist"></div></details>
         </section>
 
-        <section class="view" data-view="else" hidden>
-          <h2>Elsewhere</h2>
-          <p class="sub">Employers outside BC. Same idea: open the careers page and search for "intern" or "co-op".</p>
-          <div class="emptools"><button type="button" class="addbtn" data-emp-add="Elsewhere"><span class="ico" data-i="plus"></span>Employer</button></div>
-          <div class="grid">
-            {elseList.map((c) => (
-              <div class="co" data-id={`co:${c.name}`}>
-                <div class="avatar" style={`background:linear-gradient(135deg,hsl(${hue(c.name)} 70% 52%),hsl(${(hue(c.name) + 40) % 360} 65% 38%))`}>{initial(c.name)}</div>
-                <div>
-                  <a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a>
-                  <p>{c.note}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <details class="hid" id="hid-else" hidden><summary>Hidden (<span class="n">0</span>)</summary><div class="hidlist"></div></details>
-        </section>
         </div>
       </div>
     </main>
@@ -947,8 +928,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         <input id="e-name" maxlength="100" autocomplete="off" required />
         <label for="e-url">Careers link</label>
         <input id="e-url" type="url" placeholder="https://..." autocomplete="off" required />
-        <label for="e-region">Where is it?</label>
-        <select id="e-region"><option value="BC">BC</option><option value="Elsewhere">Elsewhere</option></select>
+        <input id="e-region" type="hidden" value="BC" />
         <label for="e-note">Note (optional)</label>
         <textarea id="e-note" maxlength="300"></textarea>
         <div class="err" id="e-err"></div>
@@ -1838,8 +1818,12 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           var logged = !!(API && pass), i;
           var old = document.querySelectorAll('.co[data-added]');
           for (i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+          var seenCo = {};
+          Array.prototype.forEach.call(document.querySelectorAll('.co[data-id]'), function (n0) { seenCo[normName(n0.getAttribute('data-id').slice(3))] = true; });
           EMPL.added.forEach(function (c) {
-            var grid = document.querySelector('.view[data-view="' + (c.region === 'BC' ? 'bc' : 'else') + '"] .grid');
+            if (seenCo[normName(c.name)]) return;
+            seenCo[normName(c.name)] = true;
+            var grid = document.querySelector('.view[data-view="bc"] .grid');
             if (!grid) return;
             var node = el('div', 'co'); node.setAttribute('data-id', 'co:' + c.name); node.setAttribute('data-added', c.id);
             node.appendChild(avatar(c.name));
@@ -1852,7 +1836,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           var cos = document.querySelectorAll('.co[data-id]');
           for (i = 0; i < cos.length; i++) {
             var node2 = cos[i], id = node2.getAttribute('data-id'), name = id.slice(3), addedId = node2.getAttribute('data-added');
-            var v = node2.closest('.view'); viewOf[normName(name)] = v ? v.getAttribute('data-view') : 'else';
+            var v = node2.closest('.view'); viewOf[normName(name)] = v ? v.getAttribute('data-view') : 'bc';
             var oldRow = node2.querySelector('.actions'); if (oldRow) node2.removeChild(oldRow);
             if (!addedId && isHiddenCo(name)) { node2.style.display = 'none'; continue; }
             node2.style.display = '';
@@ -1871,11 +1855,11 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             }
             node2.appendChild(row);
           }
-          ['bc', 'pub', 'else'].forEach(function (vw) {
+          ['bc', 'pub'].forEach(function (vw) {
             var panel = $('hid-' + vw), list = panel.querySelector('.hidlist'), n = 0;
             list.textContent = '';
             EMPL.hidden.forEach(function (nm) {
-              if ((viewOf[normName(nm)] || 'else') !== vw) return;
+              if ((viewOf[normName(nm)] || 'bc') !== vw) return;
               n++;
               var r = el('div', 'hidrow'); r.appendChild(el('span', null, nm));
               if (logged) {
@@ -1911,7 +1895,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         function openEmp(region) {
           if (!pass) { openSetup(function () { openEmp(region); }); return; }
           ['e-name', 'e-url', 'e-note'].forEach(function (id) { $(id).value = ''; });
-          $('e-region').value = region === 'BC' ? 'BC' : 'Elsewhere'; $('e-err').textContent = ''; $('e-save').disabled = false;
+          $('e-region').value = 'BC'; $('e-err').textContent = ''; $('e-save').disabled = false;
           var d = $('emp-dialog'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
           $('e-name').focus();
         }
@@ -1930,7 +1914,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           var btn = $('e-save'); btn.disabled = true;
           empAct({ action: 'add', employer: { name: name, url: url, region: region, note: $('e-note').value.trim() } }, 'Could not add it. Please try again.')
             .then(function (r) {
-              if (r.ok) { closeEmp(); showView(region === 'BC' ? 'bc' : 'else'); }
+              if (r.ok) { closeEmp(); showView('bc'); }
               else $('e-err').textContent = r.error || 'Could not add it.';
             })
             .then(function () { btn.disabled = false; });
@@ -2259,7 +2243,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
 
         // ---- top-level tabs ----
         function showView(v) {
-          if (v !== 'jobs' && v !== 'pub' && v !== 'bc' && v !== 'else') v = 'jobs';
+          if (v !== 'jobs' && v !== 'pub' && v !== 'bc') v = 'jobs';
           var secs = document.querySelectorAll('.view');
           for (var i = 0; i < secs.length; i++) secs[i].hidden = secs[i].getAttribute('data-view') !== v;
           $('sidejobs').hidden = v !== 'jobs'; $('sideemp').hidden = v === 'jobs'; $('app').classList.remove('show-detail');
