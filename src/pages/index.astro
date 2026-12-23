@@ -18,8 +18,7 @@ const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-CA', { dateStyle: 'm
 const latestIso = [status.updated, status.polled].filter(Boolean).sort().pop() || '';
 const updatedText = fmt(latestIso);
 
-const bcList = watchlist.filter((c) => c.region !== 'Public');
-const pubList = watchlist.filter((c) => c.region === 'Public');
+const bcList = watchlist;
 
 // Simple coloured letter badge instead of company logos.
 const initial = (name) => (name.match(/[A-Za-z]/) || ['?'])[0].toUpperCase();
@@ -306,6 +305,8 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
       #add-dialog { width: min(520px, calc(100vw - 32px)); }
       #add-dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       #add-dialog #a-source { min-height: 70px; }
+      #add-dialog #a-body { min-height: 220px; }
+      .mail { white-space: pre-wrap; overflow-wrap: anywhere; }
       #a-fill, #prep-ai-btn { white-space: nowrap; flex: 0 0 auto; }
       #add-dialog textarea { width: 100%; min-height: 78px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
         background: var(--bg2); color: var(--text); font: inherit; resize: vertical; }
@@ -725,7 +726,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         <aside class="side">
           <nav class="nav" id="nav" aria-label="Sections">
             <button type="button" title="Found" aria-label="Found" data-view="jobs" aria-pressed="true"><span class="ico" data-i="briefcase"></span>Found <span class="cnt" id="jobs-count">{jobs.length}</span></button>
-            <button type="button" title="Gov" aria-label="Gov" data-view="pub" aria-pressed="false"><span class="ico" data-i="briefcase"></span>Gov’nt <span class="cnt" id="cnt-pub">{pubList.length}</span></button>
+            <button type="button" title="Cold" aria-label="Cold" data-view="cold" aria-pressed="false"><span class="ico" data-i="people"></span>Cold <span class="cnt" id="cnt-cold">0</span></button>
             <button type="button" title="Employers" aria-label="Employers" data-view="bc" aria-pressed="false"><span class="ico" data-i="people"></span>Hirer <span class="cnt" id="cnt-bc">{bcList.length}</span></button>
           </nav>
           <div id="sideemp" hidden>
@@ -784,7 +785,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
 
         <section class="view" data-view="bc" hidden>
           <h2>Employers</h2>
-          <p class="sub">These sites can't be pulled automatically, so each link goes straight to their careers page. Search for "intern" or "co-op". Use the buttons to keep track of the ones you've looked at. These are the BC ones.</p>
+          <p class="sub">These sites can't be pulled automatically, so each link goes straight to their careers page. Search for "intern" or "co-op". Use the buttons to keep track of the ones you've looked at.</p>
           <div class="emptools"><button type="button" class="addbtn" data-emp-add="BC"><span class="ico" data-i="plus"></span>Employer</button></div>
           <div class="grid">
             {bcList.map((c) => (
@@ -799,23 +800,6 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             ))}
           </div>
           <details class="hid" id="hid-bc" hidden><summary>Hidden (<span class="n">0</span>)</summary><div class="hidlist"></div></details>
-        </section>
-
-        <section class="view" data-view="pub" hidden>
-          <h2>Public sector</h2>
-          <p class="sub">Government co-op and student programs. Most use intake windows or a resume inventory, so they can't be pulled automatically. Open the page and check the dates in each note.</p>
-          <div class="grid">
-            {pubList.map((c) => (
-              <div class="co" data-id={`co:${c.name}`}>
-                <div class="avatar" style={`background:linear-gradient(135deg,hsl(${hue(c.name)} 70% 52%),hsl(${(hue(c.name) + 40) % 360} 65% 38%))`}>{initial(c.name)}</div>
-                <div>
-                  <a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a>
-                  <p>{c.note}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <details class="hid" id="hid-pub" hidden><summary>Hidden (<span class="n">0</span>)</summary><div class="hidlist"></div></details>
         </section>
 
         </div>
@@ -952,11 +936,17 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           </div>
         </div>
         <label for="a-kind">Type</label>
-        <select id="a-kind"><option value="job">Job or co-op</option><option value="event">Event to register for</option></select>
-        <label for="a-title">Title *</label>
+        <select id="a-kind"><option value="job">Job or co-op</option><option value="event">Event to register for</option><option value="cold">Cold email</option></select>
+        <label for="a-title" id="a-title-label">Title *</label>
         <input id="a-title" maxlength="150" autocomplete="off" required />
-        <label for="a-url">Link *</label>
+        <label for="a-url" id="a-url-label">Link *</label>
         <input id="a-url" type="url" placeholder="https://..." autocomplete="off" required />
+        <div id="a-cold" hidden>
+          <label for="a-to">Send to (email, optional)</label>
+          <input id="a-to" maxlength="150" autocomplete="off" />
+          <label for="a-body">Email *</label>
+          <textarea id="a-body" maxlength="5000" placeholder="Paste the whole email. A line starting with Subject: fills the subject."></textarea>
+        </div>
         <div class="two">
           <div><label for="a-company">Company or organizer</label><input id="a-company" maxlength="100" autocomplete="off" /></div>
           <div><label for="a-loc">Location</label><input id="a-loc" maxlength="100" autocomplete="off" /></div>
@@ -1088,11 +1078,12 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             source: 'added', kind: x.kind, eventDate: x.date || '', note: x.note || '', description: x.desc || '', addedBy: x.by || '',
             bc: BC_RE.test(x.location || ''), solidworks: /solid\s?works/i.test(text),
             startLabel: x.kind === 'job' ? (x.date || null) : null, fitsMay: null, score: 0,
+            to: x.to || '', body: x.body || '',
           };
         }
         function rebuildJobs() {
           jobs = baseJobs.concat(posts.map(postToJob)).filter(function (j) { return !isHiddenCo(j.company); });
-          var c = $('jobs-count'); if (c) c.textContent = jobs.length;
+          var c = $('jobs-count'); if (c) c.textContent = jobs.filter(function (j) { return j.kind !== 'cold'; }).length;
         }
         rebuildJobs();
 
@@ -1151,6 +1142,8 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         function flags(j) { if (!j._f) j._f = CRITERIA.map(function (c) { return !!c.test(j); }); return j._f; }
         // US jobs stay hidden until the US box is ticked.
         // The Shortlist has its own filters (they start empty); every other tab shares one set.
+        var cold = false; // true on the Cold tab
+        function inView(j) { return (j.kind === 'cold') === cold; }
         var curGroup = 's', fsave = { s: null, o: null };
         function usShown() { return curGroup === 'o' ? $('f10').checked : !!(fsave.o && fsave.o.checks[4]); }
         function syncGroup() {
@@ -1164,7 +1157,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         }
         // Jobs that start before May 2027 (e.g. January 2027) are hidden everywhere, unless someone already marked them.
         function earlyHidden(j) { return j.fitsMay === false && !stateOf(j.id); }
-        function usHidden(j) { return earlyHidden(j) || (stateOf(j.id) !== 'shortlist' && stateOf(j.id) !== 'benny' && !usShown() && flags(j)[4]); }
+        function usHidden(j) { if (j.kind === 'cold') return false; return earlyHidden(j) || (stateOf(j.id) !== 'shortlist' && stateOf(j.id) !== 'benny' && !usShown() && flags(j)[4]); }
         function byPriority(a, b) {
           var fa = flags(a), fb = flags(b), i;
           for (i = 0; i <= 10; i++) if (fa[i] !== fb[i]) return fa[i] ? -1 : 1;
@@ -1423,7 +1416,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           var row = el('div', 'actions');
           var defs = isEmployer
             ? [['shortlist', 'Shortlist', 'star'], ['benny', "Benny's", 'people'], ['applied', 'Checked', 'check']]
-            : [['shortlist', 'Shortlist', 'star'], ['benny', "Benny's", 'people'], ['applied', 'Applied', 'check'], ['skip', 'Skip', 'x']];
+            : [['shortlist', 'Shortlist', 'star'], ['benny', "Benny's", 'people'], ['applied', cold ? 'Sent' : 'Applied', 'check'], ['skip', 'Skip', 'x']];
           var cur = stateOf(id);
           defs.forEach(function (d) {
             var b = el('button', cur === d[0] ? 'on-' + d[0] : '');
@@ -1435,7 +1428,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             row.appendChild(b);
           });
           if (marks[id]) {
-            var lab = isEmployer && cur === 'applied' ? 'Checked' : LABEL[cur];
+            var lab = cur === 'applied' && (isEmployer || cold) ? (isEmployer ? 'Checked' : 'Sent') : LABEL[cur];
             row.appendChild(el('span', 'who', lab + ' by ' + marks[id].by + (marks[id].ts ? ' · ' + when(marks[id].ts) : '')));
           }
           return row;
@@ -1632,9 +1625,10 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           body.appendChild(el('h3', null, j.title));
           body.appendChild(el('div', 'meta', [j.company, j.location].filter(Boolean).join(' - ')));
           body.appendChild(starsEl(j));
-          body.appendChild(jobTags(j));
           var mt = matchOf(j);
-          if (mt.tier && mt.why.length) body.appendChild(el('p', 'why', 'Why: ' + mt.why.join(' · ')));
+          if (j.kind === 'cold') body.appendChild(el('p', 'note', j.body));
+          else body.appendChild(jobTags(j));
+          if (j.kind !== 'cold' && mt.tier && mt.why.length) body.appendChild(el('p', 'why', 'Why: ' + mt.why.join(' · ')));
           body.appendChild(actionsRow(j.id, false));
           c.appendChild(body);
           c.addEventListener('click', function (e) { if (e.target.closest('button, a')) return; selectJob(j.id); });
@@ -1663,6 +1657,27 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         function drow(label, value) {
           var r = el('div', 'drow'); r.appendChild(el('div', 'dlabel', label)); r.appendChild(el('div', 'dval', value)); return r;
         }
+        function coldDetail(box, body, j) {
+          if (j.to) body.appendChild(drow('To', j.to));
+          body.appendChild(drow('Added', (j.addedBy || 'someone') + ' · ' + j.posted));
+          body.appendChild(el('hr'));
+          body.appendChild(el('div', 'mail', j.body));
+          box.appendChild(body);
+          var bar = el('div', 'dbar');
+          bar.appendChild(actionsRow(j.id, false));
+          bar.appendChild(el('span', 'spacer'));
+          if (j.url) { var ob = el('a', 'btn2', 'Open link'); ob.href = j.url; ob.target = '_blank'; ob.rel = 'noopener noreferrer'; bar.appendChild(ob); }
+          var rm = el('button', 'rm', 'Remove'); rm.type = 'button'; rm.style.marginLeft = '0';
+          rm.addEventListener('click', function () { removePost(j); }); bar.appendChild(rm);
+          var cp = el('button', 'btn2', 'Copy'); cp.type = 'button';
+          cp.addEventListener('click', function () { copyText(j.body, cp); }); bar.appendChild(cp);
+          var gm = el('a', 'btn1', 'Open in Gmail'); gm.target = '_blank'; gm.rel = 'noopener noreferrer';
+          gm.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(j.to) + '&su=' + encodeURIComponent(j.title) + '&body=' + encodeURIComponent(j.body);
+          bar.appendChild(gm);
+          var sr = el('div', 'dstars'); sr.appendChild(starsEl(j)); bar.appendChild(sr);
+          box.appendChild(bar);
+        }
+
         function renderDetail() {
           var box = $('detail'); box.textContent = '';
           var j = selId ? jobById(selId) : null;
@@ -1675,6 +1690,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           body.appendChild(el('h2', null, j.title));
           body.appendChild(el('div', 'dsub', [j.company, j.location].filter(Boolean).join(' - ')));
           body.appendChild(el('hr'));
+          if (j.kind === 'cold') { coldDetail(box, body, j); return; }
           var desc = ((j.source === 'manual' || j.source === 'added') && j.note) ? j.note : (j.description || '');
           desc = cleanText(desc);
           var short = desc.length > 420 ? desc.slice(0, 420).replace(/\s+\S*$/, '') + '…' : desc;
@@ -1727,10 +1743,13 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
 
         function renderTabs() {
           var counts = { review: 0, shortlist: 0, benny: 0, applied: 0, skip: 0 };
-          var vis = jobs.filter(function (j) { return !usHidden(j); });
+          var vis = jobs.filter(function (j) { return inView(j) && !usHidden(j); });
           vis.forEach(function (j) { var s = stateOf(j.id); counts[s || 'review']++; });
-          var jc = $('jobs-count'); if (jc) jc.textContent = vis.length;
+          var jc = $('jobs-count'); if (jc) jc.textContent = jobs.filter(function (j) { return j.kind !== 'cold' && !usHidden(j); }).length;
+          $('cnt-cold').textContent = jobs.filter(function (j) { return j.kind === 'cold'; }).length;
           var btns = $('tabs').querySelectorAll('button');
+          var ap = $('tabs').querySelector('[data-tab=applied]'); ap.title = cold ? 'Sent' : 'Applied'; ap.setAttribute('aria-label', ap.title);
+          ap.childNodes[1].nodeValue = ap.title + ' ';
           for (var i = 0; i < btns.length; i++) {
             var t = btns[i].getAttribute('data-tab');
             btns[i].setAttribute('aria-pressed', t === tab ? 'true' : 'false');
@@ -1760,7 +1779,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           box.appendChild(el('strong', null, tab === 'review' ? 'Nothing left to review' : 'Nothing here yet'));
           box.appendChild(el('span', null, tab === 'review'
             ? 'Try clearing the filters, or check the Employers tabs.'
-            : 'Jobs you mark will show up here for everyone.'));
+            : cold ? 'Add an email with + Post.' : 'Jobs you mark will show up here for everyone.'));
           return box;
         }
 
@@ -1776,10 +1795,10 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           for (var p = 0; p < curShown.length; p++) if (curShown[p].id === selId) { prevIndex = p; break; }
           var shown = jobs.filter(function (j) {
             var s = stateOf(j.id) || 'review';
-            if (s !== tab) return false;
+            if (s !== tab || !inView(j)) return false;
             var f = flags(j);
             if (usHidden(j)) return false;
-            for (var k = 0; k < on.length; k++) if (on[k] && !f[k]) return false;
+            for (var k = 0; k < on.length; k++) if (!cold && on[k] && !f[k]) return false;
             if (q && (j.title + ' ' + j.company + ' ' + j.location).toLowerCase().indexOf(q) === -1) return false;
             return true;
           }).sort(SORTS[$('sort').value] || SORTS.priority);
@@ -1793,9 +1812,9 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           list.textContent = '';
           shown.forEach(function (j) { list.appendChild(card(j)); });
           if (!shown.length) list.appendChild(emptyState());
-          var inTab = jobs.filter(function (j) { return !usHidden(j) && (stateOf(j.id) || 'review') === tab; }).length;
+          var inTab = jobs.filter(function (j) { return inView(j) && !usHidden(j) && (stateOf(j.id) || 'review') === tab; }).length;
           var hidden = inTab - shown.length;
-          count.textContent = 'Available opportunities';
+          count.textContent = cold ? 'Cold emails' : 'Available opportunities';
           renderDetail();
         }
 
@@ -1855,7 +1874,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             }
             node2.appendChild(row);
           }
-          ['bc', 'pub'].forEach(function (vw) {
+          ['bc'].forEach(function (vw) {
             var panel = $('hid-' + vw), list = panel.querySelector('.hidlist'), n = 0;
             list.textContent = '';
             EMPL.hidden.forEach(function (nm) {
@@ -1952,20 +1971,32 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
         var addDesc = '';
         function openAdd() {
           if (!pass) { openSetup(openAdd); return; }
-          ['a-title', 'a-url', 'a-company', 'a-loc', 'a-date', 'a-note', 'a-source'].forEach(function (id) { $(id).value = ''; });
+          ['a-title', 'a-url', 'a-company', 'a-loc', 'a-date', 'a-note', 'a-source', 'a-to', 'a-body'].forEach(function (id) { $(id).value = ''; });
           addDesc = ''; $('a-fill-status').textContent = ''; $('a-fill').disabled = false;
-          $('a-kind').value = 'job'; syncKindLabels();
+          $('a-kind').value = cold ? 'cold' : 'job'; syncKindLabels();
           $('a-err').textContent = '';
           var d = $('add-dialog'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-          $('a-source').focus();
+          (cold ? $('a-body') : $('a-source')).focus();
         }
         function closeAdd() { var d = $('add-dialog'); if (d.close) d.close(); else d.removeAttribute('open'); }
         function syncKindLabels() {
-          var ev = $('a-kind').value === 'event';
+          var ev = $('a-kind').value === 'event', cm = $('a-kind').value === 'cold';
+          $('a-cold').hidden = !cm; $('a-auto').hidden = cm; $('a-date').parentNode === $('add-form') && ($('a-date').hidden = $('a-date-label').hidden = cm);
+          $('a-title-label').textContent = cm ? 'Subject *' : 'Title *';
+          $('a-url-label').textContent = cm ? 'Company or careers link (optional)' : 'Link *';
+          $('a-url').required = !cm;
+          $('a-loc').parentNode.hidden = cm;
           $('a-date-label').textContent = ev ? 'Event date or deadline (optional)' : 'Start date (optional)';
           $('a-date').placeholder = ev ? 'for example Dec 5, 2026' : 'for example May 2027';
         }
         $('a-kind').addEventListener('change', syncKindLabels);
+        // A pasted "Subject: ..." line moves into the subject field.
+        $('a-body').addEventListener('input', function () {
+          var m = $('a-body').value.match(/^\s*Subject:[ \t]*(.*)\r?\n\s*/i);
+          if (!m) return;
+          if (!$('a-title').value.trim()) $('a-title').value = m[1].trim().slice(0, 150);
+          $('a-body').value = $('a-body').value.slice(m[0].length);
+        });
         $('a-cancel').addEventListener('click', closeAdd);
         $('add-open').addEventListener('click', openAdd);
         if (API) $('add-open').classList.add('show');
@@ -2020,8 +2051,10 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             kind: $('a-kind').value, title: $('a-title').value.trim(), url: $('a-url').value.trim(),
             company: $('a-company').value.trim(), location: $('a-loc').value.trim(),
             date: $('a-date').value.trim(), note: $('a-note').value.trim(), desc: addDesc, by: who,
+            to: $('a-to').value.trim(), body: $('a-body').value.trim(),
           };
-          if (!body.title) { $('a-err').textContent = 'Please add a title.'; return; }
+          if (!body.title) { $('a-err').textContent = body.kind === 'cold' ? 'Please add a subject.' : 'Please add a title.'; return; }
+          if (body.kind === 'cold' && !body.body) { $('a-err').textContent = 'Please paste the email.'; return; }
           var btn = $('a-save'); btn.disabled = true; btn.textContent = 'Adding...';
           fetch(API + '/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Passcode': pass }, body: JSON.stringify(body) })
             .then(function (r) {
@@ -2030,10 +2063,14 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
             .then(function (res) {
               if (res.status === 401) { closeAdd(); logout('Your passcode was not accepted. Please log in again.'); return; }
               if (res.status !== 200 || !res.d.post) { $('a-err').textContent = res.d.error || 'Could not add it. Please try again.'; return; }
+              if (body.kind === 'cold' && res.d.post.kind !== 'cold') {
+                fetch(API + '/posts?id=' + encodeURIComponent(res.d.post.id), { method: 'DELETE', headers: { 'X-Passcode': pass } }).catch(function () {});
+                $('a-err').textContent = 'The Worker needs updating before it can save cold emails.'; return;
+              }
               posts.unshift(res.d.post); lsSet('cf_posts', JSON.stringify(posts));
               marks[res.d.post.id] = { state: 'shortlist', by: who, ts: res.d.post.ts }; saveLocal();
-              rebuildJobs(); tab = 'shortlist'; renderAll(); closeAdd();
-              showView('jobs');
+              rebuildJobs(); tab = 'shortlist'; closeAdd();
+              showView(body.kind === 'cold' ? 'cold' : 'jobs'); renderAll();
             })
             .catch(function () { $('a-err').textContent = 'Could not reach the shared list. Please try again.'; })
             .then(function () { btn.disabled = false; btn.textContent = '+ Shortlist'; });
@@ -2243,10 +2280,12 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
 
         // ---- top-level tabs ----
         function showView(v) {
-          if (v !== 'jobs' && v !== 'pub' && v !== 'bc') v = 'jobs';
+          if (v !== 'jobs' && v !== 'cold' && v !== 'bc') v = 'jobs';
+          cold = v === 'cold'; var list_ = v === 'bc' ? 'bc' : 'jobs'; selId = null;
+          $('fbox').hidden = cold;
           var secs = document.querySelectorAll('.view');
-          for (var i = 0; i < secs.length; i++) secs[i].hidden = secs[i].getAttribute('data-view') !== v;
-          $('sidejobs').hidden = v !== 'jobs'; $('sideemp').hidden = v === 'jobs'; $('app').classList.remove('show-detail');
+          for (var i = 0; i < secs.length; i++) secs[i].hidden = secs[i].getAttribute('data-view') !== list_;
+          $('sidejobs').hidden = v === 'bc'; $('sideemp').hidden = v !== 'bc'; $('app').classList.remove('show-detail');
           var nb = $('nav').querySelectorAll('button');
           for (var k = 0; k < nb.length; k++) nb[k].setAttribute('aria-pressed', nb[k].getAttribute('data-view') === v ? 'true' : 'false');
         }
@@ -2254,7 +2293,7 @@ const hue = (name) => [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 
           var b = e.target.closest('button[data-view]');
           if (!b) return;
           var v = b.getAttribute('data-view');
-          showView(v);
+          showView(v); renderAll();
           try { history.replaceState(null, '', '#' + v); } catch (err) {}
         });
         $('home').addEventListener('click', function () {
