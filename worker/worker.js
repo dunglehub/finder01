@@ -152,9 +152,12 @@ async function handlePosts(request, env, url, who) {
 
     const title = clip(body.title, 150);
     const link = clip(body.url, 500);
+    const cold = body.kind === 'cold'; // a stored cold email: the link is optional
+    const mail = cold ? clip(body.body, 5000) : '';
+    if (cold && !mail) return json(env, request, { error: 'Please paste the email' }, 400);
     if (!title) return json(env, request, { error: 'Please add a title' }, 400);
     // Only normal web links: blocks javascript: and similar tricks.
-    if (!/^https?:\/\/[^\s]+$/i.test(link)) {
+    if (!(cold && !link) && !/^https?:\/\/[^\s]+$/i.test(link)) {
       return json(env, request, { error: 'The link must start with http:// or https://' }, 400);
     }
 
@@ -164,7 +167,8 @@ async function handlePosts(request, env, url, who) {
     const id = 'post-' + crypto.randomUUID().replace(/-/g, '').slice(0, 16);
     const post = {
       id,
-      kind: body.kind === 'event' ? 'event' : 'job',
+      kind: cold ? 'cold' : body.kind === 'event' ? 'event' : 'job',
+      ...(cold ? { to: clip(body.to, 150), body: mail } : {}),
       title,
       company: clip(body.company, 100),
       location: clip(body.location, 100),
