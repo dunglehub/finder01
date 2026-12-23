@@ -418,7 +418,7 @@
   },
   {
     "name": "Government of Canada (FSWEP)",
-    "region": "Public",
+    "region": "BC",
     "type": "Federal government",
     "system": "Own site",
     "mode": "link",
@@ -427,7 +427,7 @@
   },
   {
     "name": "Government of Alberta",
-    "region": "Public",
+    "region": "BC",
     "type": "Provincial government",
     "system": "Own site",
     "mode": "link",
@@ -436,7 +436,7 @@
   },
   {
     "name": "BC Public Service co-op",
-    "region": "Public",
+    "region": "BC",
     "type": "Provincial government",
     "system": "Own site",
     "mode": "link",
@@ -445,7 +445,7 @@
   },
   {
     "name": "City of Calgary",
-    "region": "Public",
+    "region": "BC",
     "type": "Municipal government",
     "system": "Own site",
     "mode": "link",
